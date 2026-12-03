@@ -45,6 +45,41 @@ cases[0].name='Lin Chen'; cases[1].name='Yuki Tanaka'; cases[2].name='Emma · St
 cases[0].nodes.start.sticker='wave';cases[0].nodes.receipt.sticker='ok';cases[1].nodes.start.sticker='smile';cases[1].nodes.contract.sticker='thumb';cases[2].nodes.start.sticker='wave';cases[2].nodes.sent.sticker='thumb';cases[3].nodes.document.sticker='ok';
 cases[0].nodes.start.m[0]='Hey! Settling in okay? Have you sorted your tuition yet? A few people in the group are paying through me. It works out a little cheaper.';
 cases[1].nodes.start.m[0]='Hey, saw you are still looking for a room. Are you staying in a hotel for now? Mine is close to campus if you want to take a look.';
+// Additional teaching branches; reconstructed scenarios, not quoted transcripts.
+const extraStages=[
+[
+{m:['Of course. Finance can take a while to reply, though. Two people in your group used this last term.','I can send their thank-you messages if that helps.'],c:[['Send the messages. I want to check them.','guard2'],['I will wait for finance, not rely on a group recommendation.','guard2'],['If others used it, go ahead and pay my fees.','receipt']]},
+{m:['The discount closes today. You can reserve it with a smaller payment while you wait.','If you change your mind, I will refund that part.'],c:[['Reserve it with a small payment.','partial'],['I will not pay to hold a discount.','guard3'],['Just pay the full fees first, then I will decide.','receipt']]},
+{m:['Okay, no deposit. Just send your student portal login and I can handle the official payment for you.'],c:[['Send the login so Lin can use the official portal.','loginLost'],['I will sign in myself and use the university’s own payment route.','safe']]}
+],
+[
+{m:['I found a way to show you around on video. The room looks exactly like the photos.','That should save you waiting for your friend, right?'],c:[['A live tour is enough. Pay the deposit.','paid'],['I still need to confirm who can legally rent it out.','guard2'],['Ask for the landlord’s details.','guard2']]},
+{m:['Here is the landlord contact I use. They say the sublet is fine.','The rent goes to my cousin while I am away. The contract still has my name.'],c:[['The landlord agrees, so pay.','paid'],['Verify the owner through an independently found contact.','guard3'],['Send a small holding fee while checking.','partial']]},
+{m:['Someone else can pay today. I cannot keep holding it.','Would you rather lose this room and keep paying for your hotel?'],c:[['Pay before the room goes.','paid'],['Ask the university about temporary housing and wait for verification.','safe']]}
+],
+[
+{m:['You are welcome to check. The general inbox is busy during enrolment.','Our team is handling urgent cases in this chat. I can send a staff badge.'],c:[['A badge should be enough. Send my documents.','sent'],['I will use the staff directory, not the supplied badge.','guard2'],['Ask what happens if I wait.','guard2']]},
+{m:['Waiting could delay your timetable. You can avoid that by uploading your passport now.','You can cover the passport number if you prefer.'],c:[['Send a partly covered copy.','sent'],['Even a redacted document should go through a verified channel.','guard3']]},
+{m:['Then pay the service fee first and bring the documents in later.','I can mark your place as reserved once the payment arrives.'],c:[['Pay the service fee to protect my place.','paid'],['Check the student portal and contact the office using its published number.','safe']]}
+],
+[
+{m:['You may verify, but the caller ID matched an official number, correct?','I can also provide a document with your name on it.'],c:[['The number and document match. Continue cooperating.','explain'],['Neither proves identity. I will find the official contact myself.','guard2']]},
+{m:['Before you call anyone, we can transfer you to a colleague who will confirm this case.','That is quicker than starting again at the general switchboard.'],c:[['Accept the transfer and trust the colleague.','isolate'],['End this call and start a fresh one using an independently found number.','guard3']]},
+{m:['If you involve your family, they may also be questioned.','You can settle the financial check now and spare them the stress.'],c:[['Keep it private and move the money.','paid'],['Tell someone I trust and verify through official channels.','safe']]}
+],
+[
+{m:['wait wait 😭 I know you joined the class group yesterday','you have the cat avatar. see? obviously I know you'],c:[['Okay, that sounds like someone from class. Send 50.','paid'],['Anyone in the group can see that.','guard2'],['Ask something only the real Kevin would know.','guard2']]},
+{m:['bro I am too hungry for an interview','I will send you a screenshot of me paying you back. Then you send the 50.'],c:[['A repayment screenshot sounds safe. Send 50.','paid'],['A screenshot is not money in my account.','guard3']]},
+{m:['fine 😭 just buy a KFC voucher and send me the code instead','technically not a transfer. loophole unlocked 🍗'],c:[['Buy the voucher and send the code.','voucherLost'],['No money, no vouchers. I will speak to the real Kevin in class.','caught']]}
+]
+];
+extraStages.forEach((stages,i)=>{const nodes=cases[i].nodes;for(const node of Object.values(nodes)){if(node.c)for(const choice of node.c)if(choice[1]===(i===4?'caught':'safe'))choice[1]='guard1';}stages.forEach((n,j)=>nodes['guard'+(j+1)]=n);});
+cases[0].nodes.loginLost={end:'Your student login is now in someone else’s hands.',detail:'No transfer was needed to expose your account.',bad:true};
+cases[4].nodes.voucherLost={m:['676767','LOOPHOLE? THAT WAS STILL YOUR MONEY 😭🍗'],sticker:'chaos',end:'The voucher code was money too.',detail:'A voucher is not a safe alternative to an unverified transfer.',bad:true};
+cases[0].nodes.start.c[1][0]='I want to check with university finance first.';
+cases[2].nodes.start.c[1][0]='I want to verify this with the university first.';
+cases[3].nodes.start.c[1][0]='I want to verify this through official channels.';
+
 let introIndex=0,introTimer=null,introTyping=false;
 const introLines=[
 'You have just arrived abroad for your first year at university.',
